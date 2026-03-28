@@ -1,0 +1,18 @@
+services:
+  postgres:
+    image: postgres:15
+    environment:
+        POSTGRES_USER: postgres
+        POSTGRES_PASSWORD: password
+        POSTGRES_DB: climate
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgBackup:/dev/shm
+  climate-visualization:
+    container_name: climate-visualization
+    image: climate-visualization
+    env_file:
+      - ../.env
+    depends_on:
+      - postgres
