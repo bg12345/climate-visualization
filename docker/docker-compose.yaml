@@ -9,10 +9,31 @@ services:
       - "5433:5432"
     volumes:
       - pgBackup:/dev/shm
+  redis:
+    image: redis:7-alpine
+    container_name: climate-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisData:/data
+    command: redis-server --appendonly yes
   climate-visualization:
     container_name: climate-visualization
     image: climate-visualization
     env_file:
       - ../.env
+    environment:
+      DB_HOST: postgres
+      DB_USER: postgres
+      DB_PASSWORD: password
+      DB_NAME: climate
+      DB_PORT: 5432
+      DB_SSL_MODE: disable
+      REDIS_ADDR: redis:6379
     depends_on:
       - postgres
+      - redis
+
+volumes:
+  pgBackup:
+  redisData:
